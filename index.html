@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR Head</title>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
+<style>
+  :root { --bg:#f4f4f2; --fg:#1d1d1f; --btn:#ffffff; --line:#d8d8d4; --accent:#1d1d1f; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161617; --fg:#f2f2f2; --btn:#262628; --line:#3a3a3c; --accent:#f2f2f2; } }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg);
+    font-family: -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  model-viewer { width:100%; height:100%; --poster-color: transparent; }
+  .bar { position:absolute; left:0; right:0; bottom:calc(16px + env(safe-area-inset-bottom));
+    display:flex; gap:8px; justify-content:center; padding:0 16px; }
+  .bar button { flex:0 1 120px; padding:12px 0; border-radius:999px; border:1px solid var(--line);
+    background:var(--btn); color:var(--fg); font-size:15px; }
+  .bar button.on { border-color:var(--accent); font-weight:600; }
+  #ar { position:absolute; top:calc(16px + env(safe-area-inset-top)); right:16px; padding:10px 18px;
+    border-radius:999px; border:none; background:var(--accent); color:var(--bg); font-size:15px; font-weight:600; }
+  .note { position:absolute; top:calc(20px + env(safe-area-inset-top)); left:16px; font-size:12px; opacity:.6; max-width:55%; }
+</style>
+</head>
+<body>
+<model-viewer id="mv" src="head.glb" ios-src="head.usdz" alt="3D head"
+  ar ar-modes="webxr scene-viewer quick-look" ar-placement="floor" ar-scale="auto"
+  camera-controls touch-action="pan-y" autoplay animation-name="Auto"
+  camera-orbit="0deg 80deg 0.9m" field-of-view="30deg" shadow-intensity="0.8" exposure="0.95"
+  environment-image="neutral">
+  <button slot="ar-button" id="ar">ARで見る</button>
+  <div class="note">机にスマホを向けると現れます</div>
+  <div class="bar">
+    <button data-anim="Auto" class="on">自動</button>
+    <button data-anim="Smile">笑顔</button>
+    <button data-anim="Blink">まばたき</button>
+  </div>
+</model-viewer>
+<script>
+  const mv = document.getElementById('mv');
+  const btns = [...document.querySelectorAll('.bar button')];
+  const mark = n => btns.forEach(b => b.classList.toggle('on', b.dataset.anim === n));
+  function playAuto() { mv.animationName = 'Auto'; mv.play(); mark('Auto'); }
+  btns.forEach(b => b.addEventListener('click', () => {
+    const n = b.dataset.anim;
+    if (n === 'Auto') return playAuto();
+    mv.animationName = n; mv.currentTime = 0; mv.play({ repetitions: 1 }); mark(n);
+  }));
+  mv.addEventListener('finished', playAuto);
+</script>
+</body>
+</html>
